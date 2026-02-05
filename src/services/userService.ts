@@ -30,10 +30,10 @@ import {
   getDoc, 
   updateDoc, 
   arrayUnion,
-  collection,
-  query,
-  where,
-  getDocs
+  // collection,
+  // query,
+  // where,
+  // getDocs
 } from "firebase/firestore";
 
 const firebaseConfig = {
