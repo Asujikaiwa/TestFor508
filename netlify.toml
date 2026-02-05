@@ -1,6 +1,6 @@
 [build]
   # คำสั่งที่ให้ Netlify รันเพื่อสร้างโฟลเดอร์ dist
-  command = "npm install && npm run build"
+  command = "npm install && npx vite build"
   
   # โฟลเดอร์ที่ Netlify จะนำไปแสดงผลบนหน้าเว็บ
   publish = "dist"

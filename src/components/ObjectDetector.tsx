@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Upload, RefreshCw, Scan, Sparkles, Loader2 } from 'lucide-react';
+import { Upload, RefreshCw, Scan, Sparkles,  } from 'lucide-react';
 import { detectObjects } from '../services/roboflowService';
 import { analyzeImageStyle } from '../services/geminiService';
 import { databaseService, type User } from '../services/userService';
