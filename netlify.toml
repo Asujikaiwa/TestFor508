@@ -1,8 +1,12 @@
 [build]
-  command = "npm run build"
+  # คำสั่งที่ให้ Netlify รันเพื่อสร้างโฟลเดอร์ dist
+  command = "npm install && npm run build"
+  
+  # โฟลเดอร์ที่ Netlify จะนำไปแสดงผลบนหน้าเว็บ
   publish = "dist"
 
 [[redirects]]
+  # สำหรับ React Router หรือ SPA เพื่อไม่ให้ขึ้น 404 เวลา Refresh หน้าอื่น
   from = "/*"
   to = "/index.html"
   status = 200
