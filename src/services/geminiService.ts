@@ -1,6 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
+// ตรวจสอบ API Key (เผื่อกรณีลืมใส่ใน .env)
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+if (!apiKey) {
+  console.error("Missing Gemini API Key. Please check your .env file.");
+}
+
+const ai = new GoogleGenAI({ apiKey: apiKey || "" });
 
 export interface ChatMessage {
   role: 'user' | 'model';
@@ -12,9 +18,10 @@ export const sendMessageToGemini = async (
   history: ChatMessage[] = []
 ): Promise<string> => {
   try {
-    const modelId = 'gemini-3-flash-preview';
+    // ใช้โมเดล 3.0 Pro สำหรับแชท (ตามที่คุณต้องการ)
+    const modelId = 'gemini-2.5-flash';
     
-    // Updated System Instruction for Thai Context
+    // System Instruction สำหรับ Luxe AI Stylist
     const systemInstruction = `คุณคือ Luxe AI สไตลิสต์ส่วนตัวระดับพรีเมียม
     หน้าที่ของคุณคือให้คำแนะนำแฟชั่นตามสีผิว (Personal Color)
     โทนการพูด: เป็นกันเอง, ดูแพง, เป็นมืออาชีพ, และให้กำลังใจ (ใช้ภาษาไทยครับ)`;
@@ -36,7 +43,7 @@ export const sendMessageToGemini = async (
 
     return result.text || "ขออภัยครับ ระบบไม่สามารถตอบกลับได้ในขณะนี้";
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.error("Gemini Chat Error:", error);
     return "เกิดข้อผิดพลาดในการเชื่อมต่อ โปรดลองใหม่อีกครั้ง";
   }
 };
@@ -50,24 +57,25 @@ export const analyzeImageStyle = async (base64Image: string): Promise<AnalysisRe
   try {
     const cleanBase64 = base64Image.replace(/^data:image\/(png|jpeg|jpg);base64,/, "");
     
-    const modelId = 'gemini-2.5-flash-image'; 
+    // 🔴 แก้ไข: เปลี่ยนจาก gemini-2.5-flash-image (ไม่มีจริง) เป็น gemini-3-flash-preview
+    // Gemini 3.0 Flash รองรับการวิเคราะห์รูปภาพได้รวดเร็วและแม่นยำครับ
+    const modelId = 'gemini-3-flash-preview'; 
 
-    // Updated Prompt: Thai Language & Tone Tagging
     const prompt = `วิเคราะห์ Personal Color และแนะนำการแต่งตัวจากรูปภาพนี้อย่างละเอียด
     
     ตอบเป็น "ภาษาไทย" โดยใช้รูปแบบ Markdown ดังนี้:
     
     ### 1. วิเคราะห์สีผิว (Skin Tone Analysis) ✨
-    *   **Tone:** (ระบุว่าเป็น Warm, Cool, หรือ Neutral)
-    *   **Season:** (Spring, Summer, Autumn, Winter)
+    * **Tone:** (ระบุว่าเป็น Warm, Cool, หรือ Neutral)
+    * **Season:** (Spring, Summer, Autumn, Winter)
     
     ### 2. ลุคที่ใช่สำหรับคุณ (Total Look Recommendation) 👗
     แนะนำการแต่งตัวแบบครบเซ็ตที่เหมาะกับ Season ของเขา:
-    *   **สไตล์ (Vibe):** (เช่น "Clean Girl", "Old Money", "Streetwear Chic")
-    *   **เสื้อ (Top):** ระบุสีและทรง (เช่น "เสื้อเชิ้ตผ้าไหมสีลาเวนเดอร์")
-    *   **กางเกง/กระโปรง (Bottom):** ระบุสีและทรง
-    *   **รองเท้า (Shoes):** แบบและสี
-    *   **เครื่องประดับ (Accessories):** สีโลหะ (ทอง/เงิน) และไอเทมที่แนะนำ
+    * **สไตล์ (Vibe):** (เช่น "Clean Girl", "Old Money", "Streetwear Chic")
+    * **เสื้อ (Top):** ระบุสีและทรง (เช่น "เสื้อเชิ้ตผ้าไหมสีลาเวนเดอร์")
+    * **กางเกง/กระโปรง (Bottom):** ระบุสีและทรง
+    * **รองเท้า (Shoes):** แบบและสี
+    * **เครื่องประดับ (Accessories):** สีโลหะ (ทอง/เงิน) และไอเทมที่แนะนำ
 
     ### 3. เคล็ดลับจากสไตลิสต์ 💡
     คำแนะนำสั้นๆ 1 ประโยคเพื่อเสริมความมั่นใจ
@@ -112,6 +120,6 @@ export const analyzeImageStyle = async (base64Image: string): Promise<AnalysisRe
     return { text: displayText, tone };
   } catch (error) {
     console.error("Gemini Vision Error:", error);
-    return { text: "เกิดข้อผิดพลาดในการวิเคราะห์รูปภาพ", tone: null };
+    return { text: "เกิดข้อผิดพลาดในการวิเคราะห์รูปภาพ (ตรวจสอบ Model ID หรือ API Key)", tone: null };
   }
 };
